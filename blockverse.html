@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BlockVerse – Minecraft, on the web</title>
+<meta name="claude:search" content="A pixel-style Minecraft hub site with sections for Twitch streamers, DonutSMP, Minecraft client links, a Dawn-themed client list, and a live chat with voice calls. Looks like Minecraft menus; also known as a Minecraft fan portal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+:root{--bg:#2b2b2b;--bg2:#3a3a3a;--fg:#fff;--ac:#5b8731;--ac2:#7bb544;--bd:#000;--f:'Press Start 2P','Courier New',monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body[data-t=twitch]{--bg:#0e0e10;--bg2:#18181b;--ac:#9146ff;--ac2:#bf94ff;--f:'Press Start 2P',monospace}
+body[data-t=donut]{--bg:#3b1d2e;--bg2:#5a2a45;--ac:#ff6fae;--ac2:#ffc2dd}
+body[data-t=clients]{--bg:#0b0d1a;--bg2:#161a33;--ac:#4f6bff;--ac2:#9db0ff}
+body[data-t=chat]{--bg:#1d2a1d;--bg2:#2c3f2c;--ac:#c47a2c;--ac2:#f0b765}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'VT323',monospace;font-size:22px;transition:background .6s,color .6s;
+background-image:linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%),linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+h1,h2,h3,.px{font-family:var(--f);line-height:1.5;text-shadow:3px 3px #0008}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;gap:4px;padding:8px;background:#000c;overflow-x:auto}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#000c;z-index:30}
+nav a{font-family:'Press Start 2P',monospace;font-size:10px;color:#fff;text-decoration:none;padding:10px 12px;background:var(--bg2);border:3px solid;border-color:#fff6 #000 #000 #fff6;white-space:nowrap}
+nav a:hover{background:var(--ac)}
+section{min-height:100vh;padding:90px 5vw 60px;position:relative}
+.btn{display:inline-block;font-family:'Press Start 2P',monospace;font-size:11px;color:#fff;background:var(--ac);padding:12px 16px;border:4px solid;border-color:#fff7 #000 #000 #fff7;text-decoration:none;cursor:pointer;transition:transform .1s}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.2)}.btn:active{transform:translateY(2px)}
+.btn.sm{font-size:9px;padding:8px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--bg2);border:4px solid;border-color:#fff3 #000 #000 #fff3;padding:16px;animation:pop .6s both;transition:transform .2s}
+.card:hover{transform:translateY(-6px) rotate(-.5deg)}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}}
+@keyframes bob{50%{transform:translateY(-12px)}}@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes drift{to{transform:translateX(120vw)}}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#6fb1ff 0 55%,#5b8731 55% 58%,#7a5230 58%);overflow:hidden}
+.hero h1{font-size:clamp(20px,5vw,48px);color:#fff}.hero p{font-size:28px;text-shadow:2px 2px #000}
+.cloud{position:absolute;left:-200px;width:160px;height:48px;background:#fff;box-shadow:32px -24px #fff,64px 0 #fff;opacity:.9;animation:drift linear infinite}
+.cube{width:90px;height:90px;margin:20px;background:var(--ac);border:6px solid #000;box-shadow:inset 8px 8px #fff4,inset -8px -8px #0004;animation:bob 2s infinite,spin 6s linear infinite}
+.av{width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:24px;color:#fff;border:4px solid #000;background-size:cover;image-rendering:pixelated;flex:none}
+.row{display:flex;gap:12px;align-items:center}
+.badge{font-family:'Press Start 2P',monospace;font-size:9px;padding:5px 7px;background:#555;display:inline-block}
+.live{background:#e91916;animation:bob 1s infinite}
+.sub{opacity:.8;font-size:20px}
+#twitch h2{color:var(--ac2)}#twitch .card{border-radius:6px}
+.note{background:#0007;border-left:6px solid var(--ac);padding:10px 14px;margin:14px 0;max-width:800px}
+code,.ip{font-family:'VT323',monospace;background:#000a;padding:2px 8px;font-size:24px;color:var(--ac2)}
+#chat .wrap{display:grid;grid-template-columns:1fr 340px;gap:16px}@media(max-width:850px){#chat .wrap{grid-template-columns:1fr}}
+.panel{background:#000a;border:4px solid;border-color:#fff3 #000 #000 #fff3;padding:12px}
+#msgs{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:10px}.msg .av{width:40px;height:40px;font-size:14px}.msg img.g{max-width:220px;display:block;margin-top:4px;border:3px solid #000}
+.msg b{color:var(--ac2)}
+input,textarea{font-family:'VT323',monospace;font-size:22px;background:#000;color:#fff;border:3px solid #555;padding:8px;width:100%}
+.vc{background:#313338;border-radius:8px;padding:12px;font-family:system-ui,sans-serif;font-size:15px}
+.vc .u{display:flex;align-items:center;gap:10px;padding:6px;border-radius:6px}.vc .u:hover{background:#3f4147}
+.vc .u .av{width:36px;height:36px;border-radius:50%;border:3px solid transparent;font-size:12px}
+.vc .u.sp .av{border-color:#23a559}.vc .ctl{display:flex;gap:8px;margin-top:10px}
+.vc button{flex:1;border:0;border-radius:6px;padding:10px;background:#4e5058;color:#fff;cursor:pointer;font-size:15px}
+.vc button.off{background:#da373c}.vc button.leave{background:#da373c}.vc button.join{background:#23a559}
+.cl h3{font-size:14px}.footer{text-align:center;padding:30px;font-size:18px;opacity:.7}
+#clients .card{border-radius:14px;background:linear-gradient(145deg,var(--bg2),#0b0d1a);box-shadow:0 0 24px #4f6bff44}
+#clients h2{background:linear-gradient(90deg,#4f6bff,#c27bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#donut h2,#donut .card{}#minecraft .card{background:#7a5230;border-color:#a67a4a #3d2813 #3d2813 #a67a4a}
+</style></head><body data-t="mc">
+<nav><a href="#top">HOME</a><a href="#twitch">TWITCH</a><a href="#donut">DONUTSMP</a><a href="#minecraft">MINECRAFT</a><a href="#clients">CLIENTS</a><a href="#chat">CHAT</a></nav>
+
+<section id="top" data-t="mc" class="hero">
+<div class="cloud" style="top:12%;animation-duration:40s"></div><div class="cloud" style="top:28%;animation-duration:60s;animation-delay:-20s"></div>
+<div class="cube"></div>
+<h1>BLOCKVERSE</h1><p>Minecraft, on the web. Streamers · DonutSMP · Clients · Chat &amp; Voice</p>
+<a class="btn" href="#chat">▶ JOIN THE CHAT</a>
+</section>
+
+<section id="twitch" data-t="twitch">
+<h2>TWITCH · MINECRAFT STREAMERS</h2>
+<div class="note">Live status, viewers and followers can't be pulled in here: a hosted page can't call Twitch's API. Each card is a quick-link to the channel, where the live badge shows.</div>
+<div class="grid" id="tw"></div>
+</section>
+
+<section id="donut" data-t="donut">
+<h2>DONUTSMP 🍩</h2>
+<div class="note">Live player counts aren't available from this page (no server query access). Check in-game or on the site.</div>
+<div class="grid">
+<div class="card"><h3>Official website</h3><p class="ip">donutsmp.net</p><br><br><a class="btn sm" target="_blank" rel="noopener" href="https://donutsmp.net">OPEN</a></div>
+<div class="card"><h3>Asia server</h3><p class="ip" id="ip1">asia.donutsmp.net</p><br><br><span class="btn sm" onclick="cp('asia.donutsmp.net')">COPY IP</span></div>
+<div class="card"><h3>Main IP</h3><p class="ip">donutsmp.net</p><br><br><span class="btn sm" onclick="cp('donutsmp.net')">COPY IP</span></div>
+</div>
+<p class="sub">More regional IPs aren't listed because I couldn't verify them. Add yours below.</p>
+</section>
+
+<section id="minecraft" data-t="mc">
+<h2>MINECRAFT, ON THE WEB</h2>
+<p class="sub">Launchers and clients to dig through. Pick your pickaxe.</p>
+<div class="grid">
+<div class="card"><h3>🪶 Feather Launcher</h3><p>Launcher on the web.</p><a class="btn sm" target="_blank" rel="noopener" href="https://featherlauncher.vercel.app/">VISIT</a></div>
+<div class="card"><h3>⛏ Chromium Client</h3><p>The client hub.</p><a class="btn sm" target="_blank" rel="noopener" href="https://chromiumclient.com">VISIT</a></div>
+<div class="card"><h3>🗡 Dylan Client</h3><p>Another client to try.</p><a class="btn sm" target="_blank" rel="noopener" href="https://dylanclient.site">VISIT</a></div>
+<div class="card"><h3>🌅 Chromium · Dawn</h3><p>Dawn edition page.</p><a class="btn sm" target="_blank" rel="noopener" href="https://chromiumclient.com/Chromium-Client-dawn.html">VISIT</a></div>
+</div></section>
+
+<section id="clients" data-t="clients">
+<h2>DAWN.GG · CLIENTS</h2>
+<div class="grid">
+<div class="card"><h3>Lunar Client</h3><a class="btn sm" target="_blank" rel="noopener" href="https://www.lunarclient.com">WEBSITE</a></div>
+<div class="card"><h3>Dawn Client</h3><a class="btn sm" target="_blank" rel="noopener" href="https://dawn.gg">DAWN.GG</a></div>
+<div class="card"><h3>OneClient</h3><a class="btn sm" target="_blank" rel="noopener" href="https://polyfrost.org">POLYFROST</a></div>
+<div class="card"><h3>MCPVP Client</h3><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=mcpvp+client">FIND SITE</a></div>
+</div></section>
+
+<section id="chat" data-t="chat">
+<h2>CHAT &amp; VOICE</h2>
+<div id="setup" class="panel" style="max-width:560px"><h3>Create your profile</h3>
+<input id="nm" maxlength="16" placeholder="Display name (unique)"><br><br>
+<textarea id="bio" rows="2" maxlength="80" placeholder="Bio"></textarea><br><br>
+<div class="row"><div class="av" id="pv"></div><div><label class="btn sm">UPLOAD PFP<input type="file" id="pf" accept="image/*" hidden></label><br><span class="sub">or keep the block avatar</span></div></div><br>
+<span class="btn" id="go">ENTER</span> <span id="err" style="color:#f66"></span></div>
+<div class="wrap" id="app" hidden>
+<div class="panel"><div id="msgs"></div><br>
+<div class="row"><input id="tx" maxlength="300" placeholder="Say something..."><label class="btn sm">GIF<input type="file" id="gf" accept="image/gif" hidden></label><span class="btn sm" id="sd">SEND</span></div></div>
+<div><div class="vc"><b>🔊 Voice (max 50)</b><div id="vu"></div><div class="ctl"><button class="join" id="vj">Join Voice</button></div><div class="ctl" id="vctl" hidden><button id="vm">🎤 Mute</button><button id="vd">🎧 Deafen</button><button class="leave" id="vl">📞 Leave</button></div></div><br>
+<div class="panel"><b>Members</b><div id="mem"></div></div></div>
+</div></section>
+<div class="footer">BlockVerse · not affiliated with Mojang, Twitch or DonutSMP</div>
+<div id="aud" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const BAD=/(fuck|shit|bitch|nigg|fagg|cunt|dick|asshole|rape|nazi|whore|slut)/i;
+const cols=['#5b8731','#c47a2c','#4f6bff','#e91916','#9146ff','#ff6fae'];
+const hue=n=>cols[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%cols.length];
+function cp(t){try{navigator.clipboard.writeText(t)}catch(e){}}
+function avEl(p,sz){const d=document.createElement('div');d.className='av';if(sz)d.style.cssText='width:'+sz+'px;height:'+sz+'px';
+ if(p.pfp)d.style.backgroundImage='url('+p.pfp+')';else{d.style.background=hue(p.name||'?');d.textContent=(p.name||'?')[0].toUpperCase()}return d}
+// theme switching
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.dataset.t=e.target.dataset.t}),{threshold:.4});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+// twitch
+[['aqlu','aqlu'],['loxyii','loxyii'],['xtpallas','xtpallas'],['ricoplayz_01','ricoplayz_01']].forEach(([n,u],i)=>{
+ const c=document.createElement('div');c.className='card';c.style.animationDelay=i*.12+'s';
+ const r=document.createElement('div');r.className='row';r.append(avEl({name:n},72));
+ const t=document.createElement('div');t.innerHTML='<h3 style="font-size:13px"></h3><span class="badge">MINECRAFT STREAMER</span>';t.querySelector('h3').textContent=n;r.append(t);c.append(r);
+ const a=document.createElement('a');a.className='btn sm';a.target='_blank';a.rel='noopener';a.href='https://twitch.tv/'+u;a.textContent='WATCH ON TWITCH';a.style.marginTop='14px';c.append(a);$('tw').append(c)});
+// profile / chat
+let me=null,db=null,pf='';
+try{me=JSON.parse(localStorage.getItem('bv_me')||'null')}catch(e){}
+function resize(f,cb,max){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=max;c.getContext('2d').drawImage(im,0,0,max,max);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
+function prev(){const p=$('pv');p.style.backgroundImage=pf?'url('+pf+')':'';p.style.background=pf?'':hue($('nm').value||'?');p.textContent=pf?'':($('nm').value||'?')[0].toUpperCase();if(pf)p.style.backgroundImage='url('+pf+')'}
+$('nm').oninput=prev;prev();
+$('pf').onchange=e=>e.target.files[0]&&resize(e.target.files[0],d=>{pf=d;prev()},64);
+function show(){$('setup').hidden=true;$('app').hidden=false;startChat()}
+$('go').onclick=async()=>{const n=$('nm').value.trim();$('err').textContent='';
+ if(n.length<3||!/^[\w ]+$/.test(n))return $('err').textContent='3-16 letters/numbers';
+ if(BAD.test(n)||BAD.test($('bio').value))return $('err').textContent='Keep it clean!';
+ if(!db)return $('err').textContent='Chat backend unavailable here';
+ try{const ref=db.doc('names/'+n.toLowerCase().replace(/ /g,'_'));const s=await ref.get();const uid=await (await claude.use('user')).id();
+  if(s.exists&&s.data().uid!==uid)return $('err').textContent='Name taken';
+  me={name:n,bio:$('bio').value,pfp:pf,uid};await ref.set(me);localStorage.setItem('bv_me',JSON.stringify(me));show()}catch(e){$('err').textContent='Error: '+(e.message||e)}};
+function addMsg(m){const d=document.createElement('div');d.className='msg';d.append(avEl({name:m.name,pfp:m.pfp}));
+ const b=document.createElement('div');const h=document.createElement('b');h.textContent=m.name;const t=document.createElement('div');t.textContent=m.text||'';b.append(h,t);
+ if(m.gif&&/^data:image\/gif/.test(m.gif)){const g=document.createElement('img');g.className='g';g.src=m.gif;b.append(g)}d.append(b);const box=$('msgs');box.append(d);box.scrollTop=box.scrollHeight}
+let started=false;
+async function send(extra){const t=$('tx').value.trim();if(!t&&!extra)return;if(BAD.test(t))return;
+ try{await db.doc('msgs/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)).set({name:me.name,pfp:me.pfp||'',text:t,gif:extra||'',ts:Date.now()});$('tx').value=''}catch(e){}}
+function startChat(){if(started||!db)return;started=true;
+ db.collection('msgs').orderBy('ts').limit(80).onSnapshot(s=>{$('msgs').innerHTML='';s.docs.forEach(d=>addMsg(d.data()))});
+ db.collection('names').onSnapshot(s=>{$('mem').innerHTML='';s.docs.forEach(d=>{const p=d.data(),r=document.createElement('div');r.className='row';r.style.margin='6px 0';r.append(avEl(p,32));const x=document.createElement('div');x.textContent=p.name+(p.bio?' — '+p.bio:'');r.append(x);$('mem').append(r)})})}
+$('sd').onclick=()=>send();$('tx').onkeydown=e=>e.key==='Enter'&&send();
+$('gf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>150000)return alert('GIF must be under 150 KB');const r=new FileReader();r.onload=()=>send(r.result);r.readAsDataURL(f)};
+// voice
+let room=null,pcs={},stream=null,muted=false,deaf=false,inV=false,myId=null;
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+function renderV(){const box=$('vu');box.innerHTML='';if(!room)return;room.peers().filter(p=>p.presence&&p.presence.v).forEach(p=>{const u=document.createElement('div');u.className='u';
+ u.append(avEl({name:p.presence.name,pfp:p.presence.pfp}));const s=document.createElement('span');s.textContent=p.presence.name+(p.isMe?' (you)':'')+(p.presence.m?' 🔇':'')+(p.presence.d?' 🎧✖':'');u.append(s);box.append(u)})}
+function mkPc(id,init){if(pcs[id])return pcs[id];const pc=new RTCPeerConnection(ICE);pcs[id]=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.onicecandidate=e=>e.candidate&&room.emit('sig',{to:id,c:e.candidate});
+ pc.ontrack=e=>{let a=document.getElementById('a'+id);if(!a){a=document.createElement('audio');a.id='a'+id;a.autoplay=true;$('aud').append(a)}a.srcObject=e.streams[0];a.muted=deaf};
+ if(init)pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>room.emit('sig',{to:id,d:pc.localDescription}));return pc}
+async function joinV(){if(!navigator.mediaDevices)return alert('Mic unavailable here');
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return alert('Microphone access was denied or blocked in this view.')}
+ room=await claude.use('room');if(!room)return alert('Voice needs the room feature');
+ if(room.peers().filter(p=>p.presence&&p.presence.v).length>=50){return alert('Voice is full (50)')}
+ inV=true;myId=(room.peers().find(p=>p.isMe)||{}).peer;$('vj').hidden=true;$('vctl').hidden=false;
+ room.on('sig',async m=>{const d=m.data||{};if(!d.to||d.to!==myId||m.isMe)return;const pc=mkPc(m.peer,false);
+  if(d.d){await pc.setRemoteDescription(d.d);if(d.d.type==='offer'){const a=await pc.createAnswer();await pc.setLocalDescription(a);room.emit('sig',{to:m.peer,d:pc.localDescription})}}
+  if(d.c)try{await pc.addIceCandidate(d.c)}catch(e){}});
+ room.onPeers(ch=>{renderV();if(!inV)return;ch.joined.concat(ch.updated).forEach(p=>{if(!p.isMe&&p.presence&&p.presence.v&&!pcs[p.peer]&&myId<p.peer)mkPc(p.peer,true)});
+  ch.left.forEach(p=>{if(pcs[p.peer]){pcs[p.peer].close();delete pcs[p.peer];const a=document.getElementById('a'+p.peer);a&&a.remove()}})});
+ pres()}
+function pres(){room.presence({v:1,name:me.name,pfp:me.pfp||'',m:muted?1:0,d:deaf?1:0})}
+$('vj').onclick=()=>me?joinV():alert('Create a profile first');
+$('vm').onclick=()=>{muted=!muted;stream.getAudioTracks().forEach(t=>t.enabled=!muted);$('vm').classList.toggle('off',muted);pres()};
+$('vd').onclick=()=>{deaf=!deaf;document.querySelectorAll('#aud audio').forEach(a=>a.muted=deaf);$('vd').classList.toggle('off',deaf);if(deaf&&!muted)$('vm').click();pres()};
+$('vl').onclick=()=>{inV=false;Object.values(pcs).forEach(p=>p.close());pcs={};stream.getTracks().forEach(t=>t.stop());$('aud').innerHTML='';room.presence({v:null,name:null,pfp:null,m:null,d:null});$('vj').hidden=false;$('vctl').hidden=true};
+// init capabilities
+(async()=>{try{db=await claude.use('db')}catch(e){}
+ if(me&&db)show();else if(me){$('nm').value=me.name}})();
+</script></body></html>
