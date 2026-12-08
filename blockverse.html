@@ -128,7 +128,7 @@ function avEl(p,sz){const d=document.createElement('div');d.className='av';if(sz
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.dataset.t=e.target.dataset.t}),{threshold:.4});
 document.querySelectorAll('section').forEach(s=>io.observe(s));
 // twitch
-[['aqlu','aqlu'],['loxyii','loxyii'],['xtpallas','xtpallas'],['ricoplayz_01','ricoplayz_01']].forEach(([n,u],i)=>{
+[['aqlu','ash2er'],['loxyii_','loxyii_'],['xtpallas','xtpallas'],['ricoplayz_01','ricoplayz_01']].forEach(([n,u],i)=>{
  const c=document.createElement('div');c.className='card';c.style.animationDelay=i*.12+'s';
  const r=document.createElement('div');r.className='row';r.append(avEl({name:n},72));
  const t=document.createElement('div');t.innerHTML='<h3 style="font-size:13px"></h3><span class="badge">MINECRAFT STREAMER</span>';t.querySelector('h3').textContent=n;r.append(t);c.append(r);
